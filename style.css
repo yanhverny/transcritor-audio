@@ -1,0 +1,56 @@
+:root {
+  --bg: #0f1115; --card: #181b22; --line: #2a2f3a; --text: #e8eaf0;
+  --muted: #8b93a5; --accent: #6c8cff; --accent2: #2d3446; --ok: #4ade80;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 780px; margin: 0 auto; padding: 32px 16px 48px; }
+h1 { margin: 0 0 4px; font-size: 1.9rem; }
+h2 { margin: 0; font-size: 1.2rem; }
+.sub, .muted { color: var(--muted); }
+.sub { margin-top: 0; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+  padding: 20px; margin: 20px 0;
+}
+.drop {
+  border: 2px dashed var(--line); border-radius: 12px; padding: 24px;
+  text-align: center; transition: .15s;
+}
+.drop p { margin: 4px 0; }
+.drop.over { border-color: var(--accent); background: #6c8cff12; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.center { justify-content: center; }
+.between { justify-content: space-between; margin-bottom: 12px; }
+.btn {
+  background: var(--accent); color: #fff; border: 0; border-radius: 9px;
+  padding: 9px 16px; font: inherit; cursor: pointer;
+}
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.secondary, .btn.small { background: var(--accent2); }
+.btn.small { padding: 6px 12px; font-size: .9rem; }
+.btn.big { width: 100%; padding: 13px; font-size: 1.05rem; font-weight: 600; margin-top: 16px; }
+.btn.recording { background: #e5484d; }
+audio { width: 100%; margin-top: 16px; }
+.opts { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; align-items: end; }
+.opts label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted); }
+.opts label.check { flex-direction: row; align-items: center; color: var(--text); padding-bottom: 8px; }
+select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px; font: inherit;
+}
+.status { margin-top: 16px; font-size: .95rem; }
+.bar { height: 6px; background: var(--bg); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+#barFill { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+#barFill.indeterminate { width: 30%; animation: slide 1.2s infinite ease-in-out; }
+@keyframes slide { from { margin-left: -30%; } to { margin-left: 100%; } }
+textarea {
+  width: 100%; min-height: 320px; resize: vertical; background: var(--bg);
+  color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px; font: 15px/1.6 ui-monospace, Consolas, monospace;
+}
+footer { font-size: .85rem; text-align: center; }

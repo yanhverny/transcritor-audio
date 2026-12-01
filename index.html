@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transcritor de Áudio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>🎙️ Transcritor de Áudio</h1>
+    <p class="sub">Transcrição com Whisper rodando 100% no seu navegador. Nada é enviado para servidor nenhum.</p>
+  </header>
+
+  <section class="card">
+    <div id="drop" class="drop">
+      <input type="file" id="file" accept="audio/*,video/*" hidden>
+      <p><strong>Arraste um áudio ou vídeo aqui</strong></p>
+      <p class="muted">ou</p>
+      <div class="row center">
+        <button id="pick" class="btn">📁 Escolher arquivo</button>
+        <button id="rec" class="btn secondary">⏺️ Gravar do microfone</button>
+      </div>
+      <p id="fileName" class="muted"></p>
+    </div>
+
+    <audio id="player" controls hidden></audio>
+
+    <div class="opts">
+      <label>Modelo
+        <select id="model">
+          <option value="onnx-community/whisper-tiny">Tiny (~40 MB, mais rápido)</option>
+          <option value="onnx-community/whisper-base" selected>Base (~80 MB, equilibrado)</option>
+          <option value="onnx-community/whisper-small">Small (~250 MB, mais preciso)</option>
+        </select>
+      </label>
+      <label>Idioma
+        <select id="lang">
+          <option value="portuguese" selected>Português</option>
+          <option value="english">Inglês</option>
+          <option value="spanish">Espanhol</option>
+          <option value="french">Francês</option>
+          <option value="german">Alemão</option>
+          <option value="italian">Italiano</option>
+          <option value="japanese">Japonês</option>
+          <option value="">Detectar automaticamente</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="stamps" checked> Marcar tempos</label>
+    </div>
+
+    <button id="go" class="btn big" disabled>Transcrever</button>
+
+    <div id="status" class="status" hidden>
+      <span id="statusText"></span>
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+  </section>
+
+  <section id="resultCard" class="card" hidden>
+    <div class="row between">
+      <h2>Transcrição</h2>
+      <div class="row">
+        <button id="copy" class="btn small">📋 Copiar</button>
+        <button id="dlTxt" class="btn small">⬇️ .txt</button>
+        <button id="dlSrt" class="btn small">⬇️ .srt</button>
+      </div>
+    </div>
+    <textarea id="out" spellcheck="false"></textarea>
+  </section>
+
+  <footer class="muted">
+    O modelo é baixado só na primeira vez e fica em cache no navegador.
+    Usa WebGPU quando disponível (Chrome/Edge), senão roda na CPU.
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
