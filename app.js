@@ -5,6 +5,9 @@ let audioBlob = null;
 let lastResult = null;
 const downloads = {};
 
+// GPU ligada por padrão só no computador; no celular costuma faltar memória
+$('gpu').checked = !/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+
 // ---------- entrada de áudio ----------
 function setAudio(blob, name) {
   audioBlob = blob;
@@ -67,18 +70,41 @@ function status(text, pct) {
 }
 
 // ---------- transcrição ----------
+let running = false;
+function setRunning(on) {
+  running = on;
+  $('go').disabled = on;
+  if (on) sessionStorage.setItem('transcrevendo', '1');
+  else sessionStorage.removeItem('transcrevendo');
+}
+
+// Se a página recarregou no meio de uma transcrição, o navegador ficou sem memória
+if (sessionStorage.getItem('transcrevendo')) {
+  sessionStorage.removeItem('transcrevendo');
+  $('gpu').checked = false;
+  status('⚠️ O navegador travou na última tentativa (falta de memória). Desmarquei a GPU. Se travar de novo, use o modelo Tiny.', 0);
+}
+
+window.addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
+
 $('go').onclick = async () => {
   if (!audioBlob) return;
-  $('go').disabled = true;
+  setRunning(true);
+  lastResult = { chunks: [] };
   try {
     status('Lendo o áudio…', null);
     const audio = await decode(audioBlob);
-    worker.postMessage({ audio, model: $('model').value, language: $('lang').value }, [audio.buffer]);
+    render();
+    worker.postMessage({
+      audio, model: $('model').value, language: $('lang').value, allowGPU: $('gpu').checked,
+    }, [audio.buffer]);
   } catch (e) {
     status('Erro ao ler o arquivo: ' + e.message, 0);
-    $('go').disabled = false;
+    setRunning(false);
   }
 };
+
+const fmtEta = (s) => s < 60 ? `${Math.ceil(s)} s` : `${Math.ceil(s / 60)} min`;
 
 worker.onmessage = ({ data }) => {
   if (data.type === 'download') {
@@ -89,16 +115,23 @@ worker.onmessage = ({ data }) => {
     status(`Baixando modelo… ${(loaded / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB`, (loaded / total) * 100);
   } else if (data.type === 'status') {
     status(data.text, null);
+  } else if (data.type === 'progress') {
+    const eta = data.eta != null ? ` · faltam ~${fmtEta(data.eta)}` : '';
+    status(`Transcrevendo (${data.gpu ? 'GPU' : 'CPU'})… ${Math.floor(data.pct)}%${eta}`, data.pct);
+  } else if (data.type === 'chunks') {
+    lastResult.chunks.push(...data.chunks);
+    render();
   } else if (data.type === 'done') {
-    lastResult = data.result;
+    lastResult.text = lastResult.chunks.map(c => c.text.trim()).join(' ');
     render();
     status('✅ Pronto!', 100);
-    $('go').disabled = false;
+    setRunning(false);
   } else if (data.type === 'error') {
     status('❌ Erro: ' + data.message, 0);
-    $('go').disabled = false;
+    setRunning(false);
   }
 };
+worker.onerror = (e) => { status('❌ Erro no processamento: ' + (e.message || 'desconhecido'), 0); setRunning(false); };
 
 // ---------- saída ----------
 const fmt = (s, sep = '.') => {
@@ -116,10 +149,13 @@ function chunks() {
 
 function render() {
   const c = chunks();
-  $('out').value = $('stamps').checked && c.length
+  const out = $('out');
+  const atBottom = out.scrollTop + out.clientHeight >= out.scrollHeight - 20;
+  out.value = $('stamps').checked
     ? c.map(x => `[${fmt(x.timestamp[0])}] ${x.text.trim()}`).join('\n')
-    : (lastResult?.text || '').trim();
+    : c.map(x => x.text.trim()).join(' ');
   $('resultCard').hidden = false;
+  if (atBottom) out.scrollTop = out.scrollHeight;
 }
 $('stamps').onchange = () => { if (lastResult) render(); };
 
